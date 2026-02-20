@@ -3,31 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BizTone Converter (Sprint 1)</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>BizTone Converter - 업무 말투 변환기</title>
+    <!-- Pretendard Webfont -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .spinner {
+                width: 20px;
+                height: 20px;
+                border: 3px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                border-top-color: #fff;
+                animation: spin 0.8s linear infinite;
+            }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        body {
+            font-family: 'Pretendard', sans-serif;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-pink': '#F9A8D4', // Main action color
+                        'custom-light-pink': '#FDE7F3',
+                        'custom-blue': '#93C5FD',
+                        'custom-text': '#374151',
+                        'custom-gray': '#6B7280',
+                        'custom-light-gray': '#F3F4F6',
+                        'custom-border': '#E5E7EB',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <h1>BizTone Converter</h1>
-    <p>Sprint 1: 환경 설정 및 API 연동</p>
-    <p>프론트엔드 파일 구조가 생성되었습니다. UI 개발은 Sprint 2에서 진행됩니다.</p>
-    
-    <!-- Sprint 2에서 개발될 UI 컴포넌트들의 기본 골격 -->
-    <div class="container">
-        <div class="input-area">
-            <h2>Original Text</h2>
-            <textarea id="original-text" placeholder="변환할 텍스트를 입력하세요..."></textarea>
-            <select id="target-select">
-                <option value="upward">상사</option>
-                <option value="lateral">타팀 동료</option>
-                <option value="external">고객</option>
-            </select>
-            <button id="convert-btn">변환하기</button>
+<body class="bg-custom-light-gray text-custom-text">
+    <header class="bg-white py-6 shadow-sm">
+        <div class="container mx-auto text-center">
+            <h1 class="text-3xl font-bold text-custom-pink flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                BizTone Converter
+            </h1>
+            <p class="text-custom-gray mt-1">당신의 생각을 전문적인 비즈니스 언어로 변환하세요.</p>
         </div>
-        <div class="output-area">
-            <h2>Converted Text</h2>
-            <div id="converted-text"></div>
-        </div>
-    </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 max-w-6xl">
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Input Card -->
+            <div class="bg-white rounded-2xl shadow-lg flex flex-col transition-all duration-300 hover:shadow-xl">
+                <div class="p-5 border-b border-custom-border flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-custom-text flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-custom-pink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L14.732 3.732z" />
+                        </svg>
+                        원문 입력
+                    </h2>
+                    <div>
+                        <label for="target-select" class="text-sm font-medium text-custom-gray mr-2">수신자:</label>
+                        <select id="target-select" class="rounded-lg border-custom-border focus:ring-2 focus:ring-custom-pink focus:border-custom-pink transition text-sm py-2 pl-3 pr-8">
+                            <option value="upward">상사 (보고/격식)</option>
+                            <option value="lateral">타팀 동료 (협업/존중)</option>
+                            <option value="external">고객 (공식/친절)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-5 flex-grow flex flex-col">
+                    <textarea id="original-text" maxlength="500" placeholder="상황이나 전달하고 싶은 내용을 입력해 주세요. (예: 휴가 써도 되는지 물어보기, 보고서 늦어질 것 같다고 말하기)" class="w-full flex-grow p-4 border border-custom-border rounded-lg resize-none focus:ring-2 focus:ring-custom-pink focus:border-custom-pink transition"></textarea>
+                    <div class="text-right text-sm text-custom-gray mt-2">
+                        <span id="current-chars">0</span> / 500
+                    </div>
+                </div>
+                <div class="p-5 bg-gray-50 rounded-b-2xl">
+                    <button id="convert-btn" class="w-full bg-custom-pink text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90 transition-all transform hover:scale-105 flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                        <span class="btn-text">변환하기</span>
+                        <svg class="btn-icon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm0 14c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3zm6-7h-3v-2h3v2zm-12 0H3v-2h3v2zM9 2v3h6V2H9z" />
+                        </svg>
+                        <div class="spinner hidden"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Card -->
+            <div class="bg-white rounded-2xl shadow-lg flex flex-col transition-all duration-300 hover:shadow-xl">
+                <div class="p-5 border-b border-custom-border flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-custom-text flex items-center gap-2">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        변환 결과
+                    </h2>
+                    <button id="copy-btn" title="복사하기" class="bg-gray-100 hover:bg-gray-200 text-custom-gray p-2 rounded-full transition-transform transform hover:scale-110">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-5 flex-grow flex flex-col justify-center">
+                    <div id="converted-text-container" class="w-full flex-grow p-4 bg-custom-light-pink rounded-lg overflow-y-auto whitespace-pre-wrap text-custom-text flex justify-center items-center text-center text-custom-gray">
+                        변환하기 버튼을 누르면 결과가 여기에 표시됩니다.
+                    </div>
+                    <div id="error-message" class="hidden text-center text-red-500 p-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <p class="mt-2 font-semibold">오류가 발생했습니다.</p>
+                        <p class="text-sm text-custom-gray">잠시 후 다시 시도해 주세요.</p>
+                        <button id="retry-btn" class="mt-4 bg-red-500 text-white text-sm font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition">재시도</button>
+                    </div>
+                </div>
+                <div class="hidden p-4 bg-gray-50 rounded-b-2xl flex-col items-center gap-2" id="feedback-section">
+                    <p class="text-sm font-medium text-custom-gray">변환 결과가 만족스러우신가요?</p>
+                    <div class="flex gap-3 mt-1">
+                        <button class="btn-feedback flex items-center gap-1.5 bg-white border border-gray-300 px-3 py-1 rounded-full text-sm text-gray-700 hover:border-green-500 hover:text-green-500 hover:bg-green-50 transition" data-feedback="helpful">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.085a2 2 0 00-1.736.93L5.5 8m7 2H5.5" /></svg>
+                            도움됨
+                        </button>
+                        <button class="btn-feedback flex items-center gap-1.5 bg-white border border-gray-300 px-3 py-1 rounded-full text-sm text-gray-700 hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition" data-feedback="not-helpful">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.017c.163 0 .326.02.485.06L17 4m-7 10v5a2 2 0 002 2h.085a2 2 0 001.736-.93l2.5-4.5M17 14h- पॉइंट5" /></svg>
+                            도움 안 됨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-2 rounded-full text-sm shadow-lg">복사되었습니다!</div>
+
+    <footer class="text-center py-8 text-custom-gray text-sm">
+        <p>&copy; 2026 BizTone Converter. All rights reserved.</p>
+    </footer>
 
     <script src="js/script.js"></script>
 </body>

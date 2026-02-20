@@ -7,15 +7,20 @@ import groq
 # .env 파일에서 환경 변수 로드
 load_dotenv()
 
-app = Flask(__name__)
+# frontend 폴더를 정적 파일 및 템플릿 경로로 설정
+app = Flask(__name__, 
+            static_folder='../frontend', 
+            static_url_path='')
+
 # 개발 중 모든 오리진에 대해 CORS 허용
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
-# Groq API 클라이언트 초기화 (Sprint 1에서는 직접 사용되지 않음)
-# API 키는 환경 변수에서 가져옵니다.
-# client = groq.Groq(
-#     api_key=os.environ.get("GROQ_API_KEY"),
-# )
+@app.route('/')
+def index():
+    """
+    루트 경로 접속 시 frontend/index.html 파일을 반환합니다.
+    """
+    return app.send_static_file('index.html')
 
 @app.route('/health', methods=['GET'])
 def health_check():
@@ -55,4 +60,4 @@ def convert_text():
 if __name__ == '__main__':
     # Vercel 환경에서는 gunicorn과 같은 WSGI 서버를 사용하게 되므로,
     # 이 부분은 주로 로컬 개발 시에 사용됩니다.
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
