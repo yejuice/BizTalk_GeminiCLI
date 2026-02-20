@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizTone Converter (Sprint 1)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>BizTone Converter</h1>
+    <p>Sprint 1: 환경 설정 및 API 연동</p>
+    <p>프론트엔드 파일 구조가 생성되었습니다. UI 개발은 Sprint 2에서 진행됩니다.</p>
+    
+    <!-- Sprint 2에서 개발될 UI 컴포넌트들의 기본 골격 -->
+    <div class="container">
+        <div class="input-area">
+            <h2>Original Text</h2>
+            <textarea id="original-text" placeholder="변환할 텍스트를 입력하세요..."></textarea>
+            <select id="target-select">
+                <option value="upward">상사</option>
+                <option value="lateral">타팀 동료</option>
+                <option value="external">고객</option>
+            </select>
+            <button id="convert-btn">변환하기</button>
+        </div>
+        <div class="output-area">
+            <h2>Converted Text</h2>
+            <div id="converted-text"></div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
